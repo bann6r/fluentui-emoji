@@ -12,7 +12,7 @@ from pathlib import Path
 import shutil
 import os
 
-from utils import groups, styles, get_popular
+from utils import groups, styles
 
 fp = {
     "1f3fb": "Light",
@@ -82,16 +82,12 @@ def main():
                      action='append',
                      default=[],
                      )
-    mxg.add_argument("--popular",
-                     type=int)
     
     opts = ap.parse_args()
 
     detect_folders_without_metadata(opts.assets)
 
-    if bool(opts.popular):
-        opts.popular = get_popular(opts.popular)
-    elif opts.group == []:
+    if opts.group == []:
         opts.group = groups
 
     if not opts.svgs:
