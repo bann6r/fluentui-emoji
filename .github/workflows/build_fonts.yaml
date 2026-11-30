@@ -1,0 +1,53 @@
+name: Build Fonts
+
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build_fonts:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "fonttools[ufo,woff]"
+          python -m pip install git+https://github.com/prasannagunuru/nanoemoji.git@PrasannaG/rules_into_feature_file
+
+      - name: Build Color font
+        run: |
+          python scripts/copy_assets.py assets --style="Color"
+          nanoemoji --color_format="glyf_colr_1" --output_file="font_color.ttf" --width=0 --noclip_to_viewbox --family="Emoji Color" svgs/*.svg
+          mv build/font_color.otf font_color.ttf
+          rm -rf svgs build
+
+      - name: Build Flat font
+        run: |
+          python scripts/copy_assets.py assets --style="Flat"
+          nanoemoji --color_format="glyf_colr_0" --output_file="font_flat.ttf" --width=0 --noclip_to_viewbox --family="Emoji Flat" svgs/*.svg
+          mv build/font_flat.otf font_flat.ttf
+          rm -rf svgs build
+
+      - name: Build High Contrast font
+        run: |
+          python scripts/copy_assets.py assets --style="High Contrast"
+          nanoemoji --color_format="glyf" --output_file="font_hc.ttf" --width=0 --noclip_to_viewbox --family="Emoji High Contrast" svgs/*.svg
+          mv build/font_hc.otf font_hc.ttf
+          rm -rf svgs build
+
+      - name: uhh... i dont think you should continue this workflow bro 
+        uses: actions/upload-artifact@v4
+        with:
+          name: font_package
+          path: font_*.ttf
