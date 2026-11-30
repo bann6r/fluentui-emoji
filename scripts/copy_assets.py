@@ -144,14 +144,6 @@ def move_files(metadata_path, opts):
     with open(metadata_path) as mf:
         metadata = json.load(mf)
 
-    if opts.popular:
-        if metadata.get('cldr') not in opts.popular:
-            print(f"--> Skipping {metadata.get('cldr')} (not popular enough)")
-            return
-    elif metadata.get('group') not in opts.group:
-        print(f"--> Skipping {metadata.get('group')} (not in group)")
-        return
-
     parent = metadata_path.parent
     asset_name = parent.name
 
